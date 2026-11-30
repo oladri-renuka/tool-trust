@@ -1,0 +1,17 @@
+tool-trust
+Licensed under the Apache License, Version 2.0.
+
+This product includes code adapted from the following Apache-2.0 projects. Each adapted file
+in src/tooltrust/bfcl_vendor/ carries a header naming its origin and every change made.
+
+1. Berkeley Function Calling Leaderboard (BFCL), part of ShishirPatil/gorilla
+   https://github.com/ShishirPatil/gorilla  commit 4d05b53fce8a2055957311817f6c7f9143acdc11
+   Copyright the Gorilla / Sky Computing Lab authors.
+
+2. "Tool Preferences in Agentic LLMs are Unreliable" (Faghih, Wang, Cheng, Bharti, Sriramanan,
+   Balasubramanian, Hosseini, Feizi; EMNLP 2025), a fork of BFCL
+   https://github.com/kazemf78/llm-unreliable-tool-preferences  commit 05be5f136f00fe66acf0aa853d7bcd44c300946c
+   (pyproject declares Apache 2.0)
+
+Datasets under data/raw/ are fetched from the same two repositories by scripts/fetch_data.sh and
+keep their original licenses.

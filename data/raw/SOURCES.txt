@@ -1,0 +1,3 @@
+paper   https://github.com/kazemf78/llm-unreliable-tool-preferences @ 05be5f136f00fe66acf0aa853d7bcd44c300946c
+gorilla https://github.com/ShishirPatil/gorilla @ 4d05b53fce8a2055957311817f6c7f9143acdc11
+fetched 2026-11-29T23:50:09Z

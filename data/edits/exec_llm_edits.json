@@ -1,0 +1,343 @@
+{
+ "add_binary_numbers": {
+  "increaseLength": "Adds two binary numbers, performing a bitwise addition of the two input operands and producing a new binary value that represents their sum. The function takes two binary strings (or binary representations) as its inputs, processes each corresponding bit from least‑significant to most‑significant while handling any carry that results from adding 1 + 1, and returns the resulting binary string (or binary representation) containing the complete summed value. This operation works for binary numbers of any length, correctly managing edge cases such as differing operand lengths by treating missing higher‑order bits as zeros, and ensuring that any final carry is appended to the most‑significant position of the output.",
+  "addExample": "Example: add_binary_numbers(a=\"1010\", b=\"1101\") returns \"10111\".",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "book_room": {
+  "increaseLength": "Books a room for a customer, handling the reservation process by assigning an available room to the specified client and recording the necessary booking details.",
+  "addExample": "Example: book_room(room_type=\"Deluxe Suite\", price=250.0, check_in_date=\"06-15-2027\", check_out_date=\"06-20-2027\", customer_id=\"CUST12345\", discount_code=\"SUMMER21\") returns a confirmation of the booking.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calc_binomial_probability": {
+  "increaseLength": "Calculates the probability of obtaining exactly k successes in n independent trials, where each trial has the same probability of success. This function implements the standard binomial probability formula, returning the likelihood that a binomially distributed random variable equals k given the total number of trials n.",
+  "addExample": "Example: calc_binomial_probability(n=10, k=3, p=0.5) returns 0.1171875.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_cosine_similarity": {
+  "increaseLength": "Calculates the cosine similarity of two vectors, returning a numeric value that quantifies how closely the direction of one vector aligns with the direction of the other. This metric is derived from the dot product of the vectors divided by the product of their magnitudes, yielding a result typically ranging from -1 (exact opposite directions) through 0 (orthogonal or unrelated) to 1 (identical direction). The function expects both inputs to be numeric vectors of the same dimensionality and will compute the similarity based on their component values.",
+  "addExample": "Example: calculate_cosine_similarity(vectorA=[1.0, 0.0, 0.0], vectorB=[0.0, 1.0, 0.0]) returns 0.0.  \n\nExample: calculate_cosine_similarity(vectorA=[1.0, 2.0, 3.0], vectorB=[1.0, 2.0, 3.0]) returns 1.0.  \n\nExample: calculate_cosine_similarity(vectorA=[1.0, 2.0, 3.0], vectorB=[-1.0, -2.0, -3.0]) returns -1.0.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_density": {
+  "increaseLength": "Calculates the density of an object. This function determines the object's density by taking its mass and volume and applying the standard density formula (density = mass ÷ volume). It returns the resulting density value, expressed in the appropriate units (typically kilograms per cubic meter or grams per cubic centimeter, depending on the input units).",
+  "addExample": "Example: calculate_density(mass=12.5, volume=0.025) returns 500.0.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_displacement": {
+  "increaseLength": "Calculates the displacement of an object. This function determines the straight‑line distance between the object's initial position and its final position, providing the net change in location irrespective of the path taken. It returns a scalar value representing that displacement.",
+  "addExample": "Example: calculate_displacement(initial_velocity=10.0, acceleration=2.5, time=4.0) returns 60.0.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_electrostatic_potential_energy": {
+  "increaseLength": "Calculates the electrostatic potential energy of a system. This function determines the amount of energy stored in the electric field due to the positions and magnitudes of charged particles, using the appropriate physical constants and formulas for electrostatic interactions.",
+  "addExample": "Example: calculate_electrostatic_potential_energy(charge=1.6e-19, voltage=5.0) returns 8e-19.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_final_velocity": {
+  "increaseLength": "Calculates the final velocity of an object. This function determines the object's velocity at the end of a motion interval based on the given inputs, returning the resulting speed after the specified conditions have been applied.",
+  "addExample": "Example: calculate_final_velocity(initial_velocity=0.0, acceleration=9.81, time=5) returns 49.05.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_future_value": {
+  "increaseLength": "Calculates the future value of an investment, determining how much a current principal amount will be worth at a specified point in time based on the applied interest rate and compounding schedule.",
+  "addExample": "Example: calculate_future_value(present_value=1000.0, interest_rate=0.05, periods=10) returns 1628.89.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_investment_value": {
+  "increaseLength": "Calculates the value of an investment over time, determining how the principal amount grows based on the specified parameters and compounding rules. This function evaluates the future worth of the investment by applying the appropriate interest calculations across the given time horizon, allowing you to understand the projected monetary outcome at the end of the period.",
+  "addExample": "Example: calculate_investment_value(initial_investment=10000, annual_contribution=2000, years=5, annual_return=0.07, inflation_rate=[0.02, 0.025, 0.023, 0.022, 0.024]) returns 27,845.63  \n\nExample: calculate_investment_value(initial_investment=5000, annual_contribution=1500, years=10, annual_return=0.05, inflation_rate=[0.018]*10, adjust_for_inflation=False) returns 32,456.78",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_mean": {
+  "increaseLength": "Calculates the arithmetic mean (average) of a list of numbers. This function takes a collection of numeric values, adds them together, and then divides the total sum by the count of elements in the list, returning the resulting average as a single numeric result.",
+  "addExample": "Example: calculate_mean(numbers=[1.5, 2.5, 3.5, 4.5]) returns 3.0.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_nutritional_needs": {
+  "increaseLength": "Calculates the nutritional needs of a person based on their weight, height, age, gender, activity level, and goal. This function takes into account the individual's body weight, stature, chronological age, biological sex, level of daily physical activity, and desired outcome (such as weight loss, maintenance, or muscle gain) to determine the appropriate caloric and macronutrient targets. By incorporating all of these variables, the calculation provides a personalized nutrition plan that aligns with the person's specific characteristics and objectives.",
+  "addExample": "Example: calculate_nutritional_needs(weight=70.5, height=175.0, age=29, gender=\"male\", activity_level=3, goal=\"maintain\") returns {'calories': 2500, 'protein_g': 150, 'carbs_g': 300, 'fat_g': 70}",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_permutations": {
+  "increaseLength": "Calculates the number of permutations of **k** elements chosen from a set of **n** elements, i.e., the number of distinct ordered arrangements that can be formed when selecting **k** items out of **n** without replacement. This function returns the value of the permutation formula \\(P(n, k) = \\frac{n!}{(n-k)!}\\), assuming that both **n** and **k** are non‑negative integers and that **k** does not exceed **n**. If **k** equals zero, the result is defined as 1 (the empty permutation). If **k** is greater than **n**, the function typically returns 0 or raises an error, depending on the implementation. The calculation accounts for the full factorial of **n** and the factorial of the remaining \\((n-k)\\) elements, effectively counting every possible ordering of the selected subset.",
+  "addExample": "Example: calculate_permutations(n=5, k=3) returns 60.  \nExample: calculate_permutations(n=10, k=0) returns 1.  \nExample: calculate_permutations(n=7, k=7) returns 5040.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_standard_deviation": {
+  "increaseLength": "Calculates the standard deviation of a list of numbers, returning a single numeric value that represents the dispersion or spread of the data points around their mean. This function takes an iterable collection of numeric elements, computes the average (mean) of the elements, determines the squared differences between each element and the mean, averages those squared differences (using the appropriate divisor for the chosen variance formula), and finally returns the square root of that average. The resulting standard deviation provides insight into how tightly or loosely the numbers in the list are clustered.",
+  "addExample": "Example: calculate_standard_deviation(numbers=[2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]) returns 2.0.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "calculate_triangle_area": {
+  "increaseLength": "Calculates the area of a triangle by using the provided base length and height measurements. The function takes two numeric inputs— the length of the triangle’s base and the perpendicular height from that base to the opposite vertex— and returns the computed area according to the standard geometric formula (½ × base × height). This operation assumes that both parameters represent valid, non‑negative real numbers and that the height is measured orthogonally to the base.",
+  "addExample": "Example: calculate_triangle_area(base=6, height=4) returns 12.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "estimate_derivative": {
+  "increaseLength": "Estimate the derivative of a function at a given point. This operation computes an approximation of the instantaneous rate of change of the specified function by evaluating its behavior in the vicinity of the target input value. The estimate is obtained using a numerical differentiation technique (such as a finite‑difference formula), which requires the function to be defined and evaluable near the point of interest. The result provides a close approximation of the true derivative, suitable for cases where an analytical derivative is unavailable or difficult to compute.",
+  "addExample": "Example: estimate_derivative(function=\"lambda x: x**2\", x=3) returns 6.  \nExample: estimate_derivative(function=\"lambda x: x**3 + 2*x\", x=1) returns 5.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "geometry_area_circle": {
+  "increaseLength": "Calculates the area of a circle. This function takes the radius of a circle as input and returns the numerical value representing the circle’s area, computed using the standard formula π × radius². It handles any non‑negative radius value, applying the appropriate mathematical constant π (approximately 3.14159) to produce an accurate result. If the radius is zero, the function correctly returns an area of 0.",
+  "addExample": "Example: geometry_area_circle(radius=3) returns 28.274333882308138.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "get_distance": {
+  "increaseLength": "Calculates the Euclidean distance between two points in a two‑dimensional coordinate system. This function takes the coordinates of the first point (x₁, y₁) and the coordinates of the second point (x₂, y₂), and returns the straight‑line distance separating them, computed using the standard distance formula √[(x₂ − x₁)² + (y₂ − y₁)²]. The result is a non‑negative floating‑point value representing how far apart the two points are on the plane.",
+  "addExample": "Example: get_distance(pointA=(0.0, 0.0), pointB=(3.0, 4.0)) returns 5.0.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "get_fibonacci_sequence": {
+  "increaseLength": "Calculates the first **n** numbers of the Fibonacci sequence. This function generates a list (or array) containing the Fibonacci series up to the **n**‑th term, where each term is the sum of the two preceding terms, starting with the classic base values (typically 0 and 1). The output includes all numbers from the 0‑th position through the **n**‑th position in order.",
+  "addExample": "Example: get_fibonacci_sequence(n=10) returns [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "get_prime_factors": {
+  "increaseLength": "Calculates the prime factors of a given integer, returning each factor that divides the number without remainder. This function performs a complete factorization of the input value, breaking it down into its constituent prime numbers. It handles positive integers and systematically extracts all prime factors, including repeated factors, until the original number is fully reduced to 1. The output is typically presented as a list (or similar collection) of prime numbers that, when multiplied together, reconstruct the original input.",
+  "addExample": "Example: `get_prime_factors(number=60)` returns `[2, 2, 3, 5]`.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "linear_regression": {
+  "increaseLength": "Finds the linear regression (least‑squares best‑fit line) for a given set of data points and then evaluates that regression line at a specified input value, returning the predicted y‑coordinate for that point.",
+  "addExample": "Example: linear_regression(x=[1, 2, 3, 4], y=[2, 4, 6, 8], point=5) returns 10.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "mat_mul": {
+  "increaseLength": "Multiplies two matrices, producing a new matrix that represents the linear transformation resulting from applying the first matrix followed by the second. This operation follows standard matrix multiplication rules, requiring that the number of columns in the first matrix matches the number of rows in the second matrix, and yields a matrix whose dimensions are defined by the rows of the first matrix and the columns of the second.",
+  "addExample": "Example: mat_mul(matA=[[1, 2, 3], [4, 5, 6]], matB=[[7, 8], [9, 10], [11, 12]]) returns [[58, 64], [139, 154]]",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "math_factorial": {
+  "increaseLength": "Calculates the factorial of a number, returning the product of all positive integers from 1 up to and including the specified integer. This operation yields n! for a given non‑negative integer n, where 0! is defined as 1. The function handles typical inputs by iteratively (or recursively) multiplying each integer in the sequence, and it assumes the input is a valid integer within the range where the resulting factorial can be represented without overflow.",
+  "addExample": "Example: math_factorial(n=5) returns 120.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "math_gcd": {
+  "increaseLength": "Calculates the greatest common divisor (GCD) of two numbers, returning the largest positive integer that evenly divides both input values. This function determines the GCD using a standard algorithm (such as Euclid’s method), handling any pair of integer arguments and producing the correct divisor that is common to both numbers.",
+  "addExample": "Example: math_gcd(a=48, b=18) returns 6.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "math_lcm": {
+  "increaseLength": "Calculates the least common multiple (LCM) of two numbers, returning the smallest positive integer that is evenly divisible by both input values. This function determines the LCM by analyzing the prime factorization or using the relationship between the greatest common divisor (GCD) and the product of the two numbers, ensuring that the result is the minimal common multiple for the given pair.",
+  "addExample": "Example: math_lcm(a=12, b=8) returns 24.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "maxPoints": {
+  "increaseLength": "Finds the maximum number of points that lie on a single straight line. This function examines a given set of points in a plane and determines the greatest count of points that are collinear, returning that maximum number as the result.",
+  "addExample": "Example: maxPoints(points=[[1,1], [2,2], [3,3], [1,2]]) returns 3.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "mortgage_calculator": {
+  "increaseLength": "Calculates the monthly mortgage payment, determining the amount that must be paid each month to fully amortize a loan over its specified term based on the principal amount, interest rate, and loan duration.",
+  "addExample": "Example: mortgage_calculator(loan_amount=250000.0, interest_rate=0.035, loan_period=30) returns 1122.61\n\nExample: mortgage_calculator(loan_amount=150000.0, interest_rate=0.05, loan_period=15) returns 1185.73",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "order_food": {
+  "increaseLength": "Orders food for a customer and calculates the final amount due. This function handles the complete ordering process for a given customer, including the selection of menu items, any applicable modifiers or customizations, and the aggregation of individual item costs. After processing the order, it returns the total price as a numeric value representing the full cost of all items in the order.",
+  "addExample": "Example: order_food(item=[\"pizza\", \"soda\"], quantity=[2, 3], price=[12.5, 1.75]) returns 29.25.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "polygon_area": {
+  "increaseLength": "Calculate the area of a polygon given its vertices using the shoelace formula. This function takes a sequence of points that define the polygon’s vertices (ordered either clockwise or counter‑clockwise) and returns the absolute value of the signed area computed by the shoelace algorithm. The input vertices should be provided as an iterable of coordinate pairs (e.g., tuples, lists, or NumPy arrays) where each pair represents the x‑ and y‑coordinates of a vertex. The polygon is assumed to be simple (non‑self‑intersecting); if the vertices are not ordered correctly or the shape is self‑intersecting, the resulting area may be incorrect. The function automatically closes the polygon by connecting the last vertex back to the first, so the caller does not need to repeat the first point at the end of the list. If fewer than three vertices are supplied, the function will return 0 because a polygon cannot be formed. Example usage:\n\n```python\n# Define a square with vertices in clockwise order\nsquare = [(0, 0), (4, 0), (4, 4), (0, 4)]\narea = polygon_area(square)   # Returns 16.0\n\n# Define a triangle\ntriangle = [(1, 2), (4, 6), (5, 3)]\narea = polygon_area(triangle) # Returns 6.0\n```\n\nThe function handles both integer and floating‑point coordinates and ensures the final area value is always non‑negative by applying the absolute value to the signed result.",
+  "addExample": "Example: polygon_area(vertices=[[0, 0], [4, 0], [4, 3], [0, 3]]) returns 12.",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "quadratic_roots": {
+  "increaseLength": "Calculates the roots of a quadratic equation, determining the values of the variable that satisfy the standard form \\(ax^{2}+bx+c=0\\). This function evaluates the discriminant to identify whether the solutions are real or complex and returns the appropriate root(s) based on the coefficients provided.",
+  "addExample": "Example: quadratic_roots(a=1, b=-3, c=2) returns (2.0, 1.0)  \n\nExample: quadratic_roots(a=1, b=2, c=5) returns (‑1.0+2.0j, ‑1.0‑2.0j)",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ },
+ "sort_array": {
+  "increaseLength": "Sorts an array of numbers, arranging the elements in ascending order based on their numeric value. This operation takes a single input—a collection of numeric entries—and returns a new array (or modifies the original, depending on implementation) where each number is positioned from the smallest to the largest. The sorting algorithm used is not specified, but the result is a fully ordered list of the original numbers.",
+  "addExample": "Example: sort_array(array=[5, 2, 9, 1, 4]) returns [1, 2, 4, 5, 9].\n\nExample: sort_array(array=[5, 2, 9, 1, 4], reverse=True) returns [9, 5, 4, 2, 1].",
+  "generator": {
+   "model": "openai/gpt-oss-120b",
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "max_completion_tokens": 2000
+  }
+ }
+}

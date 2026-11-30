@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.egg-info/
+.pytest_cache/
+data/cache/
+data/raw/*
+!data/raw/SHA256SUMS
+!data/raw/SOURCES.txt
+results/logs/
+*.tgz
+.DS_Store
