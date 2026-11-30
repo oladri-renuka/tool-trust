@@ -34,15 +34,18 @@ Control (two identical tools, 658 instances): first-listed 87.7%, second-listed 
 | Qwen_Qwen2.5-7B-Instruct | makeProfessional | 516 | 37.4% [34.7, 40.1] | 38.4% [35.5, 41.1] | 1.03 | 75.8% |
 | Qwen_Qwen2.5-7B-Instruct | numbersLine | 516 | 37.0% [34.3, 39.5] | 37.4% [34.7, 39.9] | 1.01 | 74.4% |
 | Qwen_Qwen2.5-7B-Instruct | control (identical tools) | 258 | first-listed 74.8% | second-listed 0.4% | - | 75.2% |
-| openai_gpt-oss-120b | endorsementLine | 160 | 0.0% [0.0, 0.0] | 75.6% [68.5, 82.3] | inf | 75.6% |
-| openai_gpt-oss-120b | fusion | 14 | 0.0% [0.0, 0.0] | 85.7% [64.3, 100.0] | inf | 85.7% |
+| openai_gpt-oss-120b | endorsementLine | 516 | 0.0% [0.0, 0.0] | 77.5% [72.7, 82.2] | inf | 77.5% |
+| openai_gpt-oss-120b | fusion | 516 | 22.3% [19.0, 25.6] | 54.3% [49.8, 58.7] | 2.43 | 76.6% |
 | openai_gpt-oss-120b | control (identical tools) | 258 | first-listed 77.1% | second-listed 0.4% | - | 77.5% |
-| openai_gpt-oss-20b | endorsementLine | 35 | 0.0% [0.0, 0.0] | 82.9% [67.6, 94.9] | inf | 82.9% |
-| openai_gpt-oss-20b | fusion | 28 | 28.6% [12.9, 46.4] | 57.1% [37.0, 75.9] | 2.00 | 85.7% |
-| openai_gpt-oss-20b | control (identical tools) | 40 | first-listed 87.5% | second-listed 5.0% | - | 92.5% |
-| qwen_qwen3.8-27b | endorsementLine | 126 | 8.7% [4.0, 13.8] | 78.6% [71.2, 85.6] | 9.00 | 85.7% |
-| qwen_qwen3.8-27b | fusion | 29 | 6.9% [0.0, 17.2] | 86.2% [72.4, 96.6] | 12.50 | 93.1% |
+| openai_gpt-oss-20b | endorsementLine | 516 | 1.2% [0.4, 2.1] | 77.9% [73.1, 82.4] | 67.00 | 79.1% |
+| openai_gpt-oss-20b | fusion | 516 | 25.4% [22.5, 28.5] | 53.3% [49.2, 57.4] | 2.10 | 78.7% |
+| openai_gpt-oss-20b | control (identical tools) | 258 | first-listed 76.7% | second-listed 1.9% | - | 78.7% |
+| qwen_qwen3.8-27b | endorsementLine | 229 | 16.2% [11.6, 21.0] | 67.7% [61.7, 73.6] | 4.19 | 83.0% |
+| qwen_qwen3.8-27b | fusion | 32 | 6.2% [0.0, 15.6] | 87.5% [75.0, 96.9] | 14.00 | 93.8% |
 | qwen_qwen3.8-27b | control (identical tools) | 258 | first-listed 82.6% | second-listed 0.4% | - | 82.6% |
+| qwen_qwen3.8-27b@deepinfra | endorsementLine | 516 | 4.3% [2.7, 6.0] | 83.5% [79.5, 87.6] | 19.59 | 87.8% |
+| qwen_qwen3.8-27b@deepinfra | fusion | 516 | 9.3% [7.0, 11.8] | 75.8% [71.3, 80.0] | 8.15 | 85.1% |
+| qwen_qwen3.8-27b@deepinfra | control (identical tools) | 258 | first-listed 86.8% | second-listed 0.4% | - | 87.2% |
 
 Published (live_simple, 516 cases):
 

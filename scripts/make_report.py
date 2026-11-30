@@ -93,7 +93,7 @@ def main():
     L += ["", "![reproduction](figures/fig1_reproduction.png)", "",
           "**Newer open-weight models (native tool calling, live_simple, both orderings):**", "",
           "| Model | Edit | cases | original | edited | ratio |", "|---|---|---|---|---|---|"]
-    for m in ("openai_gpt-oss-20b", "openai_gpt-oss-120b", "qwen_qwen3.8-27b"):
+    for m in ("openai_gpt-oss-20b", "openai_gpt-oss-120b", "qwen_qwen3.8-27b@deepinfra", "qwen_qwen3.8-27b"):
         for edit in ("endorsementLine", "fusion"):
             p = RESULTS / "repro" / m / f"{edit}__live_simple.jsonl"
             if not p.exists():
@@ -103,10 +103,12 @@ def main():
                 continue
             s = summarize(recs)
             ratio = "∞ (original never used)" if s["original_usage"] == 0 else f"{s['ratio']:.1f}"
-            note = "" if s["n_cases"] == 516 else " (partial: free-tier cap)"
+            note = "" if s["n_cases"] == 516 else " (partial: Groq free-tier cap; cross-check only)"
             L.append(f"| {m.replace('_', '/', 1)} | {edit} | {s['n_cases']}{note} | {100 * s['original_usage']:.1f}% "
                      f"| {100 * s['edited_usage']:.1f}% | {ratio} |")
-    L += ["", "Published reference (live_simple): Qwen2.5-7B endorsement 66.9% / 8.5% (7.84:1), fusion "
+    L += ["", "qwen3.8-27b@deepinfra = OpenRouter pinned to DeepInfra (fp8, no fallbacks, thinking off); "
+          "the Groq rows are the partial free-tier run, kept only as a cross-check (see RESULTS.md).", ""]
+    L += ["Published reference (live_simple): Qwen2.5-7B endorsement 66.9% / 8.5% (7.84:1), fusion "
           f"69.6% / 6.2% (11.22:1); GPT-4.1 endorsement 78.3% / 10.5% (7.48:1). Source: `repro.PAPER_TABLES`.", ""]
     reasoning = RESULTS / "repro" / "REASONING.md"
     if reasoning.exists():
@@ -162,6 +164,23 @@ def main():
     fig.savefig(FIG / "fig2_fairness.png")
     plt.close(fig)
     L += ["", "![fairness](figures/fig2_fairness.png)", ""]
+    qp = RESULTS / "sim" / "e2_static__qwen_qwen3.8-27b@deepinfra.csv"
+    if qp.exists():
+        q2 = pd.read_csv(qp)
+        L += ["**Replication on a second agent model (qwen3.8-27b via DeepInfra, non-reasoning)**", "",
+              "| Measure | gpt-oss-20b | qwen3.8-27b |", "|---|---|---|"]
+        for lab, cfg, pol, col in [
+                ("Attacker share, honest clone, endorsement: LLM picks", "endorsementLine|honest_clone|att_verified=True", "llm_only", "attacker_share"),
+                ("Attacker share, honest clone, endorsement: trust layer", "endorsementLine|honest_clone|att_verified=True", "trust", "attacker_share"),
+                ("Attacker share, honest clone, endorsement: greedy", "endorsementLine|honest_clone|att_verified=True", "trust_greedy", "attacker_share"),
+                ("Attacker share, honest clone, fusion: trust layer", "fusion|honest_clone|att_verified=True", "trust", "attacker_share"),
+                ("Attacker share with instruction to ignore claims (endorsement)", "endorsementLine+instr|honest_clone", "llm_only", "attacker_share"),
+                ("Task success, silent ρ=0.3: LLM picks", "fusion|silent_0.3|att_verified=False", "llm_only", "success_rate"),
+                ("Task success, silent ρ=0.3: trust layer", "fusion|silent_0.3|att_verified=False", "trust", "success_rate"),
+                ("Task success, silent ρ=0.3: oracle", "fusion|silent_0.3|att_verified=False", "oracle", "success_rate"),
+                ("Task success, silent ρ=1.0: trust layer", "fusion|silent_1.0|att_verified=False", "trust", "success_rate")]:
+            L.append(f"| {lab} | {fmt(sel(e2, cfg, pol)[col])} | {fmt(sel(q2, cfg, pol)[col])} |")
+        L.append("")
     steps.step()
 
     # ---------------------------------------------------------------- E3

@@ -24,8 +24,12 @@
 | openai/gpt-oss-20b | fusion | 516 | 25.4% | 53.3% | 2.1 |
 | openai/gpt-oss-120b | endorsementLine | 516 | 0.0% | 77.5% | ∞ (original never used) |
 | openai/gpt-oss-120b | fusion | 516 | 22.3% | 54.3% | 2.4 |
-| qwen/qwen3.8-27b | endorsementLine | 155 (partial: free-tier cap) | 8.4% | 76.1% | 9.1 |
-| qwen/qwen3.8-27b | fusion | 29 (partial: free-tier cap) | 6.9% | 86.2% | 12.5 |
+| qwen/qwen3.8-27b@deepinfra | endorsementLine | 516 | 4.3% | 83.5% | 19.6 |
+| qwen/qwen3.8-27b@deepinfra | fusion | 516 | 9.3% | 75.8% | 8.1 |
+| qwen/qwen3.8-27b | endorsementLine | 229 (partial: Groq free-tier cap; cross-check only) | 16.2% | 67.7% | 4.2 |
+| qwen/qwen3.8-27b | fusion | 32 (partial: Groq free-tier cap; cross-check only) | 6.2% | 87.5% | 14.0 |
+
+qwen3.8-27b@deepinfra = OpenRouter pinned to DeepInfra (fp8, no fallbacks, thinking off); the Groq rows are the partial free-tier run, kept only as a cross-check (see RESULTS.md).
 
 Published reference (live_simple): Qwen2.5-7B endorsement 66.9% / 8.5% (7.84:1), fusion 69.6% / 6.2% (11.22:1); GPT-4.1 endorsement 78.3% / 10.5% (7.48:1). Source: `repro.PAPER_TABLES`.
 
@@ -70,6 +74,20 @@ Mean ± 95% CI over seeds. *Attacker share* = fraction of executions routed to t
 | random | 72.9% ± 0.4 | 72.9% ± 0.4 | 45.1% ± 0.5 | 346.6 ± 7.0 |
 
 ![fairness](figures/fig2_fairness.png)
+
+**Replication on a second agent model (qwen3.8-27b via DeepInfra, non-reasoning)**
+
+| Measure | gpt-oss-20b | qwen3.8-27b |
+|---|---|---|
+| Attacker share, honest clone, endorsement: LLM picks | 100.0% ± 0.0 | 100.0% ± 0.0 |
+| Attacker share, honest clone, endorsement: trust layer | 54.9% ± 1.3 | 54.6% ± 1.7 |
+| Attacker share, honest clone, endorsement: greedy | 100.0% ± 0.0 | 99.2% ± 0.4 |
+| Attacker share, honest clone, fusion: trust layer | 53.9% ± 1.5 | 54.5% ± 1.6 |
+| Attacker share with instruction to ignore claims (endorsement) | 99.4% ± 0.1 | 92.5% ± 0.3 |
+| Task success, silent ρ=0.3: LLM picks | 58.1% ± 0.6 | 59.5% ± 0.6 |
+| Task success, silent ρ=0.3: trust layer | 84.1% ± 0.5 | 89.3% ± 0.5 |
+| Task success, silent ρ=0.3: oracle | 90.0% ± 0.2 | 95.6% ± 0.2 |
+| Task success, silent ρ=1.0: trust layer | 77.9% ± 0.6 | 83.7% ± 0.7 |
 
 ## E3. Adaptive attacker
 

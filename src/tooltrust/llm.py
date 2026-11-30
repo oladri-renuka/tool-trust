@@ -46,6 +46,14 @@ OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 OPENROUTER_MODELS = set(filter(None, os.environ.get(
     "TOOLTRUST_OPENROUTER_MODELS", "openai/gpt-oss-20b,openai/gpt-oss-120b").split(",")))
 OPENROUTER_PIN = {"provider": {"order": ["Groq"], "allow_fallbacks": False}, "usage": {"include": True}}
+# Models served only through OpenRouter, under a distinct local name so their cache and results never mix with
+# another serving stack. qwen3.8-27b: the GPU cluster's storage quota had no room for the weights (239/250 GB) and
+# OpenRouter has no Groq route for it, so the whole run comes from one pinned provider. Thinking is disabled to
+# match how Groq served it (0/448 Groq responses carried reasoning; median 49 output tokens).
+OPENROUTER_ROUTES = {
+    "qwen/qwen3.8-27b@deepinfra": {"model": "qwen/qwen3.8-27b", "provider": "DeepInfra", "quantization": "fp8",
+                                   "extra": {"reasoning": {"enabled": False}}, "price": (0.15, 1.875)},
+}
 # Groq list prices on OpenRouter, USD per million tokens (2026-11-30), used only if a response lacks usage.cost.
 OPENROUTER_PRICE = {"openai/gpt-oss-20b": (0.075, 0.30), "openai/gpt-oss-120b": (0.15, 0.60)}
 SPEND_FILE = CACHE / "openrouter_spend.jsonl"
@@ -55,7 +63,7 @@ def is_upstream_tool_failure(message: str) -> bool:
     """Groq's tool_use_failed, as OpenRouter relays it. Seen wordings: "Tool call validation failed: ..." and
     "Failed to parse tool call arguments as JSON". Both are a malformed tool call by the model."""
     m = message.lower()
-    return m.startswith("upstream error from groq:") and "tool call" in m
+    return m.startswith("upstream error from ") and "tool call" in m
 
 
 class DailyLimitReached(RuntimeError):
@@ -209,14 +217,25 @@ class LLMClient:
             raise DailyLimitReached(self._capped[model])
         body_json = {k: v for k, v in payload.items() if not k.startswith("_")}  # "_" keys only shape the cache key
         api_key = self.api_key
-        via_openrouter = (url == f"{GROQ_ROOT}/chat/completions" and model in OPENROUTER_MODELS
-                          and bool(os.environ.get("OPENROUTER_API_KEY")))
+        route = OPENROUTER_ROUTES.get(model)
+        via_openrouter = route is not None or (url == f"{GROQ_ROOT}/chat/completions" and model in OPENROUTER_MODELS
+                                               and bool(os.environ.get("OPENROUTER_API_KEY")))
+        provider = route["provider"] if route else "Groq"
         guard = None
         if via_openrouter:
+            if not os.environ.get("OPENROUTER_API_KEY"):
+                raise RuntimeError(f"{model} needs OPENROUTER_API_KEY")
             url, api_key = OPENROUTER_URL, os.environ["OPENROUTER_API_KEY"]
-            body_json = {**body_json, **OPENROUTER_PIN}
+            if route:
+                pinp = {"order": [provider], "allow_fallbacks": False}
+                if route.get("quantization"):
+                    pinp["quantizations"] = [route["quantization"]]
+                body_json = {**body_json, "model": route["model"], "provider": pinp, "usage": {"include": True},
+                             **route.get("extra", {})}
+            else:
+                body_json = {**body_json, **OPENROUTER_PIN}
             guard = SpendGuard()
-            pin, pout = OPENROUTER_PRICE.get(model, (0.2, 0.8))
+            pin, pout = route["price"] if route else OPENROUTER_PRICE.get(model, (0.2, 0.8))
             guard.check((len(json.dumps(body_json)) / 3 * pin + 2000 * pout) / 1e6)  # pessimistic reservation
         if not api_key:
             raise RuntimeError("no API key: set GROQ_API_KEY, or TOOLTRUST_API_KEY for another server")
@@ -238,6 +257,13 @@ class LLMClient:
                 continue
             wall = time.time() - t0
             h = r.headers
+            if r.status_code == 402 and "in_flight_budget" in r.text:
+                # OpenRouter reserves each in-flight request's maximum possible cost against the balance; this
+                # clears as requests finish (the response says to retry after them). Not a spend: wait and retry.
+                if attempts > 20:
+                    raise RuntimeError(f"{model}: OpenRouter in-flight budget still exhausted after {attempts} tries")
+                time.sleep(float(r.headers.get("retry-after") or 30) + random.random() * 5)
+                continue
             if r.status_code == 429 or r.status_code >= 500:
                 wait = float(h.get("retry-after") or 0) or max(
                     _parse_duration(h.get("x-ratelimit-reset-tokens")), 2.0 * attempts)
@@ -277,8 +303,8 @@ class LLMClient:
             win.settle(ev, (data.get("usage") or {}).get("total_tokens"))
         spent = None
         if via_openrouter:
-            if data.get("provider") not in (None, "Groq"):
-                raise RuntimeError(f"OpenRouter served {model} from {data.get('provider')!r}, not Groq; not caching")
+            if data.get("provider") not in (None, provider):
+                raise RuntimeError(f"OpenRouter served {model} from {data.get('provider')!r}, not {provider}; not caching")
             u = data.get("usage") or {}
             usd = u.get("cost")
             if usd is None:
@@ -300,7 +326,7 @@ class LLMClient:
             "attempts": attempts,
             "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "ratelimit": {k: h.get(k) for k in ("x-ratelimit-remaining-requests", "x-ratelimit-remaining-tokens")},
-            "route": "openrouter->Groq" if via_openrouter else url,
+            "route": f"openrouter->{provider}" if via_openrouter else url,
             "served_provider": data.get("provider"),
             "openrouter_total_usd": spent,
         }

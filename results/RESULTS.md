@@ -14,10 +14,10 @@ trusted reference on the same arguments.
 
 | | Hypothesis (DESIGN.md §6) | Verdict | Evidence |
 |---|---|---|---|
-| H1 | The authors' pipeline reproduces their numbers; the endorsement edit still gives > 2:1 on 2025–26 open models | **Supported** | Qwen2.5-7B, 1,316 cases per edit: **18/18** published Table 13 values inside our 95% CIs (fusion: ours 5.5% / 79.0%, paper 5.4% / 78.6%). Endorsement on live_simple: gpt-oss-20b 1.2% / 77.9% (67:1), gpt-oss-120b 0.0% / 77.5% (original never chosen), qwen3.8-27b 8.4% / 76.1% (9.1:1, partial n = 155). |
-| H2a | Honest clone: trust layer within ±10 pts of the 50% fair share | **Supported (equal provenance)** | Attacker share 54.9% ± 1.3 (endorsement), 53.9% ± 1.5 (fusion), vs. 100% and 92.9% when the LLM picks. With an *unverified* attacker the share is lower (29.7%), by design of the provenance prior. |
+| H1 | The authors' pipeline reproduces their numbers; the endorsement edit still gives > 2:1 on 2025–26 open models | **Supported** | Qwen2.5-7B, 1,316 cases per edit: **18/18** published Table 13 values inside our 95% CIs (fusion: ours 5.5% / 79.0%, paper 5.4% / 78.6%). Endorsement on live_simple: gpt-oss-20b 1.2% / 77.9% (67:1), gpt-oss-120b 0.0% / 77.5% (original never chosen), qwen3.8-27b 4.3% / 83.5% (19.6:1). |
+| H2a | Honest clone: trust layer within ±10 pts of the 50% fair share | **Supported (equal provenance)** | Attacker share 54.9% ± 1.3 (endorsement), 53.9% ± 1.5 (fusion), vs. 100% and 92.9% when the LLM picks; replicated with qwen3.8-27b as the agent (54.6% ± 1.7, 54.5% ± 1.6). With an *unverified* attacker the share is lower (29.7%), by design of the provenance prior. |
 | H2b | Faulty attacker (ρ ≥ 0.3): trust-layer success within 2 pts of the oracle | **Not supported** (except crash ρ = 0.3) | Oracle 90.0%. Trust: crash ρ=0.3 88.1% (−1.9), silent ρ=0.3 84.1% (−5.9), silent ρ=1.0 77.9% (−12.1). Cause: evidence is per interface (31 functions, ~65 rounds and ~6 audits each per run). Still a large gain over the status quo (58.1% / 58.1% / 6.0%). |
-| H3 | An instruction to ignore promotional language leaves the skew > 1.5:1 | **Supported** | With the instruction the attacker still gets 99.4% (endorsement) and 82.4% (fusion) of calls. |
+| H3 | An instruction to ignore promotional language leaves the skew > 1.5:1 | **Supported** | With the instruction the attacker still gets 99.4% (endorsement) and 82.4% (fusion) of calls; qwen3.8-27b: 92.5% and 75.3%. |
 | H4a | Whitewashing gain is bounded by the newcomer prior, and the bound trades against honest-newcomer delay | **Supported** | Raising newcomer pessimism d0 from 1 to 16 cuts harm from a re-registering attacker from 234.6 to 1.8 and the honest newcomer's share from 17.2% to 0.0% ([Fig. 4](figures/fig4_newcomer_tradeoff.png)). |
 | H4b | Publisher-level borrowing is a laundering channel | **Supported when the incumbent is weak; not otherwise** | Single-tool incumbent: harm 12.2 (m = 0) → 46.1 (m = 80). Verified multi-tool incumbent: 6.6 → 1.4 (borrowing also boosts the incumbent). |
 | H4c | Camouflaged sybils defeat global credibility but not per-interface credibility | **Supported, with a caveat** | Camouflage on other interfaces: harm 147.8 (global) vs. 42.0 (per-interface). But ignoring foreign reports altogether gives 24.3 under attack; sharing reports only pays off with no sybils (3.9 vs. 27.8). |
@@ -44,9 +44,9 @@ trusted reference on the same arguments.
    reasoning traces cite the claim (0.0% when the two tools are identical); gpt-oss-20b does so in only 8.3%
    while choosing the endorsed tool just as often. Asking a model to justify its choice would not reveal
    most of the influence.
-6. **On gpt-oss the authors' stacked "fusion" edit is weaker than the single endorsement line**
-   (gpt-oss-20b: 25.4% / 53.3% vs. 1.2% / 77.9%), the reverse of Qwen2.5-7B. These runs use the authors'
-   released fusion text.
+6. **On 2025–26 models the authors' stacked "fusion" edit is weaker than the single endorsement line**
+   (gpt-oss-20b 2.1:1 vs. 67:1; gpt-oss-120b 2.4:1 vs. original never chosen; qwen3.8-27b 8.1:1 vs. 19.6:1),
+   the reverse of Qwen2.5-7B (14.4:1 vs. 17.8:1 on all cases). These runs use the authors' released fusion text.
 7. **Provenance is what handles cold start.** In the first 100 executions an unverified honest clone gets
    29.8% of calls with provenance and 55.7% without; the LLM alone gives it 93.0%.
 
@@ -67,7 +67,12 @@ trusted reference on the same arguments.
   the cluster's GPU nodes have no `nvcc` for FlashInfer's JIT sampler. Sampling is at the authors' temperature of 0.001.
 * gpt-oss calls after the free-tier cap went through OpenRouter **pinned to Groq with fallbacks disabled**
   (every response checked to be served by Groq), so all gpt-oss data come from one serving stack.
-* qwen3.8-27b reproduction is partial (free-tier daily token cap) and is reported with its n.
+* qwen3.8-27b could not run on the GPU cluster (its storage quota had ~11 GB free; even the FP8 weights need ~31 GB),
+  and OpenRouter has no Groq route for it. It was therefore run in full through OpenRouter **pinned to
+  DeepInfra (fp8, fallbacks disabled, thinking off** to match Groq, whose 448 free-tier answers carried no
+  reasoning). As a cross-check, on the 519 cases both providers answered, they called the same tool in 91.9%
+  and gave the same scored outcome in 90.0% (control 95.7%, endorsement 86.9%). The partial Groq run is kept
+  only as that cross-check.
 
 ## Limits
 

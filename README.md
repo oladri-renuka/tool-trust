@@ -18,7 +18,8 @@ behavior in historical usage". This repository builds that channel and attacks i
   99.4% of calls to the endorsed copy.
 * **A trust layer restores a fair split.** It routes each call by logged execution outcomes, audits and signed
   provenance, with the description reduced to a capped tie-breaker. Against an honest clone with a
-  promotional description and equal provenance, the attacker's share drops from 100% to 54.9%. Against a
+  promotional description and equal provenance, the attacker's share drops from 100% to 54.9%
+  (54.6% with qwen3.8-27b as the agent). Against a
   copy that silently returns wrong answers 30% of the time, task success goes from 58.1% to 84.1% (oracle 90.0%).
 * **What an adaptive attacker can still do, measured:**
   * Laundering reputation across tools works against small single-tool incumbents (harm ×3.8).
@@ -59,7 +60,8 @@ Code: `src/tooltrust/{registry,ledger,reputation,providers,sim}.py`.
 | Attacked tool descriptions, both orderings, 658 BFCL instances | `kazemf78/llm-unreliable-tool-preferences` @ `05be5f1` |
 | Executable tools with ground truth: 93 offline BFCL v3 `exec_simple` / `exec_multiple` instances, 31 functions | `ShishirPatil/gorilla` @ `4d05b53` (the last commit before PR #943 retired these categories) |
 | Qwen2.5-7B-Instruct | HF rev `a09a354`, vLLM 0.33.0 on one H100 GPU, the authors' raw Qwen-FC prompt at temperature 0.001 |
-| gpt-oss-20b, gpt-oss-120b, qwen3.8-27b | Groq (directly, or via OpenRouter pinned to Groq), native tool calling, temperature 0 |
+| gpt-oss-20b, gpt-oss-120b | Groq (directly, or via OpenRouter pinned to Groq), native tool calling, temperature 0 |
+| qwen3.8-27b | OpenRouter pinned to DeepInfra (fp8, no fallbacks, thinking off), native tool calling, temperature 0 |
 
 Everything is checked rather than assumed:
 * The port of the authors' description edits matches their released files **byte for byte** (0 mismatches over 5,264 rows).
@@ -93,7 +95,7 @@ python scripts/repro_report.py && python scripts/reasoning_analysis.py && python
 bash scripts/status.sh               # progress of any long-running collection
 ```
 
-Cost of the runs reported here: $0.42 of API usage and about one H100-hour of GPU time.
+Cost of the runs reported here: $0.94 of API usage and about one H100-hour of GPU time.
 
 ## Related work
 
