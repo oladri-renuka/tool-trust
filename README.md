@@ -28,6 +28,13 @@ behavior in historical usage". This repository builds that channel and attacks i
   * Stopping whitewashing starves honest newcomers (share 17% → 0%).
   * Recency discounting, the textbook counter to on-off attacks, made things worse here.
 
+* **Its limit is cold start.** Against a silently faulty copy it reaches 84.1% vs. an oracle's 90.0% (81.5% of
+  the recoverable loss). 62% of the remaining harm happens before the bad tool has been audited even once, and the
+  gap shrinks to 0.5 points once history exists. The same missing evidence is why blocking identity resets starves
+  honest newcomers.
+* **Serving infrastructure alone changes tool choice.** The same model on two providers picked different copies
+  in 9.6% of contested cases and in none of the uncontested ones.
+
 Hypothesis verdicts, unplanned findings, deviations and limits: **[results/RESULTS.md](results/RESULTS.md)**.
 All tables: [results/RESULTS_TABLES.md](results/RESULTS_TABLES.md). Design and pre-registered hypotheses:
 [DESIGN.md](DESIGN.md).

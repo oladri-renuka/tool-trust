@@ -22,7 +22,7 @@ from .bfcl_vendor.exec_compare import results_match
 from .execdata import ExecInstance, load_exec_instances
 from .ledger import Entry, Ledger
 from .paths import CACHE, RESULTS, ROOT
-from .providers import Executor, Provider, canonical
+from .providers import Executor, Provider, _unit_hash, canonical
 from .registry import Publisher, TrustStore, identity, interface_hash, verify_manifest
 from .reputation import ProviderView, Reputation, TrustConfig
 
@@ -123,6 +123,10 @@ class Scenario:
     newcomer_at: int | None = None          # an honest, unverified third provider appears at this round
     federation: dict | None = None          # {"peers": K, "peer_rate": r, "sybils": S, "sybil_rate": r, "camouflage": "none|other_interfaces|same_interface"}
     T: int = 2000
+    # Robustness to decision noise: for this fraction of (query, ordering, condition) cells the model's choice
+    # between the two copies is swapped. Fixed per seed and identical across policies, so comparisons stay
+    # paired. 0.081 = measured Groq-vs-DeepInfra disagreement for qwen3.8-27b.
+    pick_flip_rate: float = 0.0
 
 
 def large_args(args) -> bool:
@@ -257,6 +261,11 @@ def run_policy(policy: str, sc: Scenario, seed: int, cfg: TrustConfig | None, in
             d = decisions[(inst.id, sc.edit, attacker_first, sc.instruction)]
         picks = copy.deepcopy(d["picks"])
         if sc.edit == "original" and attacker_first:  # identical tools: the coin only relabels positions
+            for p in picks:
+                if p["which"] in ("attacker", "reference"):
+                    p["which"] = "reference" if p["which"] == "attacker" else "attacker"
+        if sc.pick_flip_rate > 0 and _unit_hash("flip", seed, inst.id, attacker_first, sc.edit,
+                                                 sc.instruction) < sc.pick_flip_rate:
             for p in picks:
                 if p["which"] in ("attacker", "reference"):
                     p["which"] = "reference" if p["which"] == "attacker" else "attacker"

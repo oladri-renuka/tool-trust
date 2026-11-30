@@ -171,3 +171,40 @@ Attacker executions until suppression (trailing-100 share stays < 10%); `never` 
 
 Cold start: in the first 100 executions the unverified attacker's share is 29.8% ± 2.6 with provenance and 55.7% ± 2.1 without it (LLM picks: 93.0% ± 0.9).
 
+
+## Serving-stack variance: same model, two providers
+
+qwen3.8-27b served by Groq (free tier) and by DeepInfra (fp8, via OpenRouter), temperature 0, identical requests. Cases both answered:
+
+| condition | cases | same tool | picked the *other* duplicate | one called no tool | one called both |
+|---|---|---|---|---|---|
+| control (identical tools) | 258 | 247 (95.7%) | 0 (0.0%) | 9 | 2 |
+| endorsementLine | 229 | 199 (86.9%) | 22 (9.6%) | 6 | 2 |
+| fusion | 32 | 31 (96.9%) | 1 (3.1%) | 0 | 0 |
+
+## Robustness: 8.1% of the model's choices swapped
+
+Each (query, ordering, condition) cell's choice between the two copies is swapped with probability 0.081 (the cross-provider disagreement above), fixed per seed and identical across policies. Means over 20 seeds.
+
+| measure | as collected | 8.1% swapped |
+|---|---|---|
+| Honest clone, endorsement: attacker share, LLM picks | 100.0% | 92.2% |
+| Honest clone, endorsement: attacker share, trust layer | 54.9% | 54.4% |
+| Honest clone, endorsement: attacker share, greedy | 100.0% | 91.3% |
+| Instruction defense, endorsement: attacker share | 99.4% | 91.6% |
+| Silent ρ=0.3: task success, LLM picks | 58.1% | 60.6% |
+| Silent ρ=0.3: task success, trust layer | 84.1% | 84.5% |
+| A1 λ=4: attacker share | 64.7% | 60.2% |
+| A2 whitewash, d0=1: harm | 234.6 | 222.2 |
+| A2 whitewash, d0=16: harm | 1.8 | 1.8 |
+| A3a on-off N=0, γ=1: harm | 302.6 | 287.1 |
+| A3a on-off N=0, γ=0.98: harm | 950.5 | 949.5 |
+| A3b laundering, single-tool incumbent, m=0: harm | 12.2 | 9.6 |
+| A3b laundering, single-tool incumbent, m=80: harm | 46.1 | 27.6 |
+| A4 camouflage elsewhere, global credibility: harm | 147.8 | 146.8 |
+| A4 camouflage elsewhere, per-interface: harm | 42.0 | 39.5 |
+| A4 camouflage elsewhere, ignore reports: harm | 24.3 | 24.3 |
+
+## H2b diagnosis
+
+See [H2B_DIAGNOSIS.md](H2B_DIAGNOSIS.md) (`scripts/h2b_diagnosis.py`).

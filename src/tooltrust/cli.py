@@ -65,8 +65,10 @@ def main(argv=None):
     x = sub.add_parser("experiment", help="run defense experiments E2 (static), E3 (adaptive), E4 (cost)")
     x.add_argument("name", choices=["e2", "e3", "e4"])
     x.add_argument("--model", default="openai/gpt-oss-20b")
+    x.add_argument("--flip", type=float, default=0.0, help="robustness: swap this fraction of the model's picks (e2/e3)")
     x.set_defaults(fn=lambda a: getattr(__import__("tooltrust.experiments", fromlist=["x"]),
-                                        {"e2": "e2_static", "e3": "e3_adaptive", "e4": "e4_cost"}[a.name])(a.model))
+                                        {"e2": "e2_static", "e3": "e3_adaptive", "e4": "e4_cost"}[a.name])(
+        a.model, *([a.flip] if a.name in ("e2", "e3") and a.flip else [])))
 
     a = p.parse_args(argv)
     a.fn(a)

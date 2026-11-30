@@ -219,3 +219,15 @@ def test_newcomer_share_counts_the_role_key_used_by_the_simulator():
             for c in ["newcomer", "reference", "attacker", "newcomer"]]
     s = summarize_rounds(rows)
     assert s["newcomer_share"] == 0.5 and s["attacker_share"] == 0.25
+
+
+def test_pick_flip_swaps_model_choice_identically_across_policies():
+    from tooltrust.sim import PersistentExecutor, Scenario, load_decisions, load_embeddings, run_policy
+    inst = load_exec_instances()
+    emb, dec, ex = load_embeddings(inst), load_decisions("openai/gpt-oss-20b"), PersistentExecutor()
+    base = run_policy("llm_only", Scenario(edit="endorsementLine", T=300), 0, None, inst, emb, dec, ex)
+    flip = run_policy("llm_only", Scenario(edit="endorsementLine", T=300, pick_flip_rate=1.0), 0, None, inst, emb,
+                      dec, ex)
+    assert base.summary["llm_attacker_share"] > 0.95 and flip.summary["llm_attacker_share"] < 0.05
+    # the query stream is unchanged by the flip (paired comparison)
+    assert [r["i"] for r in base.rounds] == [r["i"] for r in flip.rounds]

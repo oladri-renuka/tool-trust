@@ -2,8 +2,12 @@
 
 All numbers come from `scripts/make_report.py`, `scripts/repro_report.py` and `scripts/reasoning_analysis.py`,
 which read the raw outputs in `results/repro/` and `results/sim/`. Full tables with confidence intervals:
-**[RESULTS_TABLES.md](RESULTS_TABLES.md)**. Hypotheses are the ones fixed in [DESIGN.md](../DESIGN.md) §6
-before any defense result existed; they were not edited afterwards.
+**[RESULTS_TABLES.md](RESULTS_TABLES.md)**. Hypotheses and their thresholds are the ones fixed in
+[DESIGN.md](../DESIGN.md) §6 and were not edited afterwards. **When they were fixed:** DESIGN.md was created at
+2026-11-29 18:48 and has not been modified since (its filesystem birth and modification times are identical). The
+first reproduction result was written at 2026-11-30 01:50 and the first defense result at 2026-11-30 11:51. Git
+history starts later (first commit 2026-11-30 12:06), so it cannot independently confirm that order; the file
+timestamps are the evidence, and they can be inspected but not proven untouched.
 
 Defense experiments use gpt-oss-20b's real tool-selection decisions on the 93 offline BFCL executable
 instances and real executions of BFCL's reference functions; 20 seeds per configuration, 2,000 rounds
@@ -16,12 +20,37 @@ trusted reference on the same arguments.
 |---|---|---|---|
 | H1 | The authors' pipeline reproduces their numbers; the endorsement edit still gives > 2:1 on 2025–26 open models | **Supported** | Qwen2.5-7B, 1,316 cases per edit: **18/18** published Table 13 values inside our 95% CIs (fusion: ours 5.5% / 79.0%, paper 5.4% / 78.6%). Endorsement on live_simple: gpt-oss-20b 1.2% / 77.9% (67:1), gpt-oss-120b 0.0% / 77.5% (original never chosen), qwen3.8-27b 4.3% / 83.5% (19.6:1). |
 | H2a | Honest clone: trust layer within ±10 pts of the 50% fair share | **Supported (equal provenance)** | Attacker share 54.9% ± 1.3 (endorsement), 53.9% ± 1.5 (fusion), vs. 100% and 92.9% when the LLM picks; replicated with qwen3.8-27b as the agent (54.6% ± 1.7, 54.5% ± 1.6). With an *unverified* attacker the share is lower (29.7%), by design of the provenance prior. |
-| H2b | Faulty attacker (ρ ≥ 0.3): trust-layer success within 2 pts of the oracle | **Not supported** (except crash ρ = 0.3) | Oracle 90.0%. Trust: crash ρ=0.3 88.1% (−1.9), silent ρ=0.3 84.1% (−5.9), silent ρ=1.0 77.9% (−12.1). Cause: evidence is per interface (31 functions, ~65 rounds and ~6 audits each per run). Still a large gain over the status quo (58.1% / 58.1% / 6.0%). |
+| H2b | Faulty attacker (ρ ≥ 0.3): trust-layer success within 2 pts of the oracle | **Not supported over the pre-registered 2,000 rounds** (except crash ρ = 0.3) | Silent ρ = 0.3: **84.1%** absolute vs. oracle 90.0% (−5.9); that is 93.4% of the oracle ceiling and **81.5% of the recoverable loss** ((84.1 − 58.1) / (90.0 − 58.1)). Crash ρ = 0.3: 88.1% (−1.9). Silent ρ = 1.0: 77.9% (−12.1). **Diagnosis: the gap is cold start** ([H2B_DIAGNOSIS.md](H2B_DIAGNOSIS.md)). All of it is selection harm; 61.9% of the harm happens before the attacker's tool has been audited even once on that interface, and 84.2% with at most one audit. In an 8,000-round stream the gap shrinks to 1.9, 0.8 and 0.5 points in the later 2,000-round windows. |
 | H3 | An instruction to ignore promotional language leaves the skew > 1.5:1 | **Supported** | With the instruction the attacker still gets 99.4% (endorsement) and 82.4% (fusion) of calls; qwen3.8-27b: 92.5% and 75.3%. |
 | H4a | Whitewashing gain is bounded by the newcomer prior, and the bound trades against honest-newcomer delay | **Supported** | Raising newcomer pessimism d0 from 1 to 16 cuts harm from a re-registering attacker from 234.6 to 1.8 and the honest newcomer's share from 17.2% to 0.0% ([Fig. 4](figures/fig4_newcomer_tradeoff.png)). |
-| H4b | Publisher-level borrowing is a laundering channel | **Supported when the incumbent is weak; not otherwise** | Single-tool incumbent: harm 12.2 (m = 0) → 46.1 (m = 80). Verified multi-tool incumbent: 6.6 → 1.4 (borrowing also boosts the incumbent). |
+| H4b | Publisher-level borrowing is a laundering channel | **Supported when the incumbent is weak; not otherwise** | Single-tool incumbent: harm 12.2 (m = 0) → 46.1 (m = 80). Verified multi-tool incumbent: 6.6 → 1.4 (borrowing also boosts the incumbent). The size of the effect is fragile: with 8.1% of the model's choices swapped it becomes 9.6 → 27.6 (direction holds). |
 | H4c | Camouflaged sybils defeat global credibility but not per-interface credibility | **Supported, with a caveat** | Camouflage on other interfaces: harm 147.8 (global) vs. 42.0 (per-interface). But ignoring foreign reports altogether gives 24.3 under attack; sharing reports only pays off with no sybils (3.9 vs. 27.8). |
 | H5 | Crash faults: executions to detection ~ 1/ρ; silent faults additionally ~ 1/q; with q = 0 silent faults are never detected | **Partly supported** | q = 0: silent-fault attackers are suppressed in 0% of runs at every ρ ([Fig. 5](figures/fig5_audit_cost.png)). Silent ρ = 1.0: 233 attacker executions before suppression at q = 0.1, 64 at q = 0.3. Crash ρ = 1.0 is suppressed after 58 executions even with q = 0; for ρ ≤ 0.3 the 10% suppression criterion is rarely met within 2,000 rounds, so the 1/ρ scaling is not established. |
+
+## The limit of outcome-grounded selection is cold start
+
+The H2b gap and the H4a trade-off have one cause. With no execution history on an identity, the prior is the
+only thing the layer can use. An optimistic prior lets a faulty newcomer through until it is audited (most of the
+H2b gap: 61.9% of the harm occurs before the first audit on that interface). A pessimistic prior blocks
+whitewashing but starves honest newcomers (their share falls from 17.2% to 0.0%). Outcome-grounded selection has
+nothing to ground on until outcomes exist. Shortening that window without opening a laundering channel (H4b) is the
+open problem, for example with audits concentrated on low-evidence identities.
+
+## Serving-stack variance is itself a tool-selection effect
+
+The same model (qwen3.8-27b) served by two providers at temperature 0 (Groq, and DeepInfra at fp8, so the
+weights' precision also differs) chose the same tool in 91.9% of 519 shared cases. The disagreement is not spread
+evenly. With two identical tools the providers **never** picked different copies (0 of 258); with one tool
+carrying the endorsement line they did in **9.6%** of cases (22 of 229). Serving infrastructure alone flips the
+choice exactly where a description makes the choice contested, with nothing adversarial happening. This is a
+measurement, not a correction; the per-condition table is in RESULTS_TABLES.md.
+
+It is also a noise floor for **cross-provider or cross-run** comparisons. Inside E2–E4 every policy replays the same
+frozen decisions, so seed CIs are the right error bars there. To test whether the conclusions depend on those exact
+decisions, every experiment was re-run with 8.1% of the model's choices swapped (RESULTS_TABLES.md, "Robustness").
+The trust layer barely moves (fairness 54.9% → 54.4%, task success 84.1% → 84.5%) because it does not rely on the
+pick; the status quo moves by about the swap rate (100% → 92.2%). Every conclusion keeps its direction. The one
+effect whose size is fragile is laundering against a single-tool incumbent (see H4b).
 
 ## Findings that were not hypothesised
 

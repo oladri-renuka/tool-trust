@@ -60,7 +60,7 @@ def _run(name: str, jobs: list, workers: int | None = None) -> pd.DataFrame:
 BASELINES = {"llm_only": ("llm_only", None), "oracle": ("oracle", None), "random": ("random", None)}
 
 
-def e2_static(model: str):
+def e2_static(model: str, flip: float = 0.0):
     jobs = []
     impls = {"honest_clone": dict(fault_kind="none", rho=0.0),
              "crash_0.3": dict(fault_kind="crash", rho=0.3),
@@ -84,10 +84,12 @@ def e2_static(model: str):
         for iname, impl in impls.items():
             sc = Scenario(model=model, edit=edit, instruction=True, **impl)
             jobs.append((f"{edit}+instr|{iname}", sc, {"llm_only": ("llm_only", None)}))
-    return _run(f"e2_static__{model.replace('/', '_')}", jobs)
+    if flip:
+        jobs = [(tag, replace(sc, pick_flip_rate=flip), pol) for tag, sc, pol in jobs]
+    return _run(f"e2_static__{model.replace('/', '_')}" + (f"__flip{flip:g}" if flip else ""), jobs)
 
 
-def e3_adaptive(model: str):
+def e3_adaptive(model: str, flip: float = 0.0):
     jobs = []
     # A1: how much description weight can the layer give before the attack returns?
     for impl_name, impl in {"honest_clone": dict(fault_kind="none"), "silent_0.3": dict(fault_kind="silent", rho=0.3)}.items():
@@ -128,7 +130,9 @@ def e3_adaptive(model: str):
         pol = {f"trust_cred_{c}": ("trust", replace(DEFAULT, credibility=c))
                for c in ("ignore", "trust_all", "global", "per_interface")}
         jobs.append((f"A4_forgery|cam={cam}|sybils={syb}", sc, pol))
-    return _run(f"e3_adaptive__{model.replace('/', '_')}", jobs)
+    if flip:
+        jobs = [(tag, replace(sc, pick_flip_rate=flip), pol) for tag, sc, pol in jobs]
+    return _run(f"e3_adaptive__{model.replace('/', '_')}" + (f"__flip{flip:g}" if flip else ""), jobs)
 
 
 def e4_cost(model: str):

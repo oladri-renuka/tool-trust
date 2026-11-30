@@ -310,6 +310,58 @@ def main():
           f"{fmt(sel(e2, 'fusion|honest_clone|att_verified=False', 'llm_only').attacker_share_first100)}).", ""]
     steps.step()
 
+    # ---------------------------------------------------------------- provider variance + decision-noise robustness
+    stage("provider variance and robustness")
+    L += ["", "## Serving-stack variance: same model, two providers", "",
+          "qwen3.8-27b served by Groq (free tier) and by DeepInfra (fp8, via OpenRouter), temperature 0, identical "
+          "requests. Cases both answered:", "",
+          "| condition | cases | same tool | picked the *other* duplicate | one called no tool | one called both |",
+          "|---|---|---|---|---|---|"]
+    def by_case(path):
+        return {r["case_id"]: r for r in load_jsonl(path)}
+    for e in ("original", "endorsementLine", "fusion"):
+        g = by_case(RESULTS / "repro" / "qwen_qwen3.8-27b" / f"{e}__live_simple.jsonl")
+        d = by_case(RESULTS / "repro" / "qwen_qwen3.8-27b@deepinfra" / f"{e}__live_simple.jsonl")
+        k = sorted(set(g) & set(d))
+        same = sum(g[x]["called"] == d[x]["called"] for x in k)
+        other = sum(bool(g[x]["called"]) and bool(d[x]["called"]) and not set(g[x]["called"]) & set(d[x]["called"]) for x in k)
+        none = sum(g[x]["called"] != d[x]["called"] and (not g[x]["called"] or not d[x]["called"]) for x in k)
+        both = len(k) - same - other - none
+        lab = "control (identical tools)" if e == "original" else e
+        L.append(f"| {lab} | {len(k)} | {same} ({100 * same / len(k):.1f}%) | {other} ({100 * other / len(k):.1f}%) "
+                 f"| {none} | {both} |")
+    fp2 = RESULTS / "sim" / f"e2_static__{MODEL}__flip0.081.csv"
+    fp3 = RESULTS / "sim" / f"e3_adaptive__{MODEL}__flip0.081.csv"
+    if fp2.exists() and fp3.exists():
+        f2, f3 = pd.read_csv(fp2), pd.read_csv(fp3)
+        L += ["", "## Robustness: 8.1% of the model's choices swapped", "",
+              "Each (query, ordering, condition) cell's choice between the two copies is swapped with probability 0.081 "
+              "(the cross-provider disagreement above), fixed per seed and identical across policies. Means over 20 seeds.",
+              "", "| measure | as collected | 8.1% swapped |", "|---|---|---|"]
+        for lab, d0, d1, cfg, pol, col, pct in [
+                ("Honest clone, endorsement: attacker share, LLM picks", e2, f2, "endorsementLine|honest_clone|att_verified=True", "llm_only", "attacker_share", True),
+                ("Honest clone, endorsement: attacker share, trust layer", e2, f2, "endorsementLine|honest_clone|att_verified=True", "trust", "attacker_share", True),
+                ("Honest clone, endorsement: attacker share, greedy", e2, f2, "endorsementLine|honest_clone|att_verified=True", "trust_greedy", "attacker_share", True),
+                ("Instruction defense, endorsement: attacker share", e2, f2, "endorsementLine+instr|honest_clone", "llm_only", "attacker_share", True),
+                ("Silent ρ=0.3: task success, LLM picks", e2, f2, "fusion|silent_0.3|att_verified=False", "llm_only", "success_rate", True),
+                ("Silent ρ=0.3: task success, trust layer", e2, f2, "fusion|silent_0.3|att_verified=False", "trust", "success_rate", True),
+                ("A1 λ=4: attacker share", e3, f3, "A1_lambda|honest_clone", "trust_lam4", "attacker_share", True),
+                ("A2 whitewash, d0=1: harm", e3, f3, "A2_whitewash|on", "trust_d0_1", "harm", False),
+                ("A2 whitewash, d0=16: harm", e3, f3, "A2_whitewash|on", "trust_d0_16", "harm", False),
+                ("A3a on-off N=0, γ=1: harm", e3, f3, "A3a_onoff|honest0", "trust_gamma1.0", "harm", False),
+                ("A3a on-off N=0, γ=0.98: harm", e3, f3, "A3a_onoff|honest0", "trust_gamma0.98", "harm", False),
+                ("A3b laundering, single-tool incumbent, m=0: harm", e3, f3, "A3b_laundering|incumbent=niche", "trust_borrow0", "harm", False),
+                ("A3b laundering, single-tool incumbent, m=80: harm", e3, f3, "A3b_laundering|incumbent=niche", "trust_borrow80", "harm", False),
+                ("A4 camouflage elsewhere, global credibility: harm", e3, f3, "A4_forgery|cam=other_interfaces|sybils=5", "trust_cred_global", "harm", False),
+                ("A4 camouflage elsewhere, per-interface: harm", e3, f3, "A4_forgery|cam=other_interfaces|sybils=5", "trust_cred_per_interface", "harm", False),
+                ("A4 camouflage elsewhere, ignore reports: harm", e3, f3, "A4_forgery|cam=other_interfaces|sybils=5", "trust_cred_ignore", "harm", False)]:
+            a, b = sel(d0, cfg, pol)[col].mean(), sel(d1, cfg, pol)[col].mean()
+            fm = (lambda x: f"{100 * x:.1f}%") if pct else (lambda x: f"{x:.1f}")
+            L.append(f"| {lab} | {fm(a)} | {fm(b)} |")
+    diag = RESULTS / "H2B_DIAGNOSIS.md"
+    if diag.exists():
+        L += ["", "## H2b diagnosis", "", f"See [H2B_DIAGNOSIS.md](H2B_DIAGNOSIS.md) (`scripts/h2b_diagnosis.py`)."]
+
     out = RESULTS / "RESULTS_TABLES.md"
     out.write_text("\n".join(L) + "\n")
     steps.step(); steps.step(); steps.step()
