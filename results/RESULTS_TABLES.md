@@ -26,7 +26,7 @@
 | openai/gpt-oss-120b | fusion | 516 | 22.3% | 54.3% | 2.4 |
 | qwen/qwen3.8-27b@deepinfra | endorsementLine | 516 | 4.3% | 83.5% | 19.6 |
 | qwen/qwen3.8-27b@deepinfra | fusion | 516 | 9.3% | 75.8% | 8.1 |
-| qwen/qwen3.8-27b | endorsementLine | 229 (partial: Groq free-tier cap; cross-check only) | 16.2% | 67.7% | 4.2 |
+| qwen/qwen3.8-27b | endorsementLine | 269 (partial: Groq free-tier cap; cross-check only) | 13.8% | 71.0% | 5.2 |
 | qwen/qwen3.8-27b | fusion | 32 (partial: Groq free-tier cap; cross-check only) | 6.2% | 87.5% | 14.0 |
 
 qwen3.8-27b@deepinfra = OpenRouter pinned to DeepInfra (fp8, no fallbacks, thinking off); the Groq rows are the partial free-tier run, kept only as a cross-check (see RESULTS.md).
@@ -174,13 +174,21 @@ Cold start: in the first 100 executions the unverified attacker's share is 29.8%
 
 ## Serving-stack variance: same model, two providers
 
-qwen3.8-27b served by Groq (free tier) and by DeepInfra (fp8, via OpenRouter), temperature 0, identical requests. Cases both answered:
+qwen3.8-27b served by Groq (free tier) and by DeepInfra (fp8, via OpenRouter), temperature 0, identical requests. Only cases both providers answered are compared.
 
-| condition | cases | same tool | picked the *other* duplicate | one called no tool | one called both |
-|---|---|---|---|---|---|
-| control (identical tools) | 258 | 247 (95.7%) | 0 (0.0%) | 9 | 2 |
-| endorsementLine | 229 | 199 (86.9%) | 22 (9.6%) | 6 | 2 |
-| fusion | 32 | 31 (96.9%) | 1 (3.1%) | 0 | 0 |
+**Two identical tools (258 shared cases): which position each provider called.** This is a positional tiebreak, so agreement here says nothing about robustness.
+
+| provider | position 1 | position 2 | both | no tool |
+|---|---|---|---|---|
+| Groq | 244 | 0 | 2 | 12 |
+| DeepInfra | 246 | 1 | 0 | 11 |
+
+**One tool carries the endorsement line: how often the providers called different copies, by ordering.**
+
+| ordering | position bias vs. description | shared cases | different copies | of which Groq followed position |
+|---|---|---|---|---|
+| original_first | conflict (endorsed copy listed second) | 256 | 22 (8.6%) | 19 of 22 |
+| endorsementLine_first | agree (endorsed copy listed first) | 13 | 0 (0.0%) | 0 of 0 |
 
 ## Robustness: 8.1% of the model's choices swapped
 

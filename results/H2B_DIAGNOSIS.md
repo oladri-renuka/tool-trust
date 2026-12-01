@@ -28,3 +28,14 @@ Oracle minus trust success per 2,000-round window of an 8,000-round stream (mean
 | 2001–4000 | 1.9 ± 0.2 |
 | 4001–6000 | 0.8 ± 0.2 |
 | 6001–8000 | 0.5 ± 0.1 |
+
+## 4. Rounds to parity
+
+Gap to the oracle in 250-round windows of an 8,000-round stream, averaged over 20 seeds. Parity at threshold x = the first window after which every later window's mean gap stays below x. 95% CI: bootstrap over seeds (2,000 resamples). Evidence columns are per interface (31 interfaces), cumulative at that point, averaged over seeds.
+
+| threshold | parity reached by round | 95% CI (rounds) | queries per interface (rounds / 31) | attacker executions per interface | audits of the attacker's tool per interface | audits of the reference per interface |
+|---|---|---|---|---|---|---|
+| 2 points | 3,000 | 2,750–3,750 | 97 | 17.4 | 1.7 | 7.0 |
+| 1 point | 4,750 | 4,250–5,750 | 153 | 24.0 | 2.4 | 11.4 |
+
+Gap by window (points): 9.6, 7.6, 6.8, 5.8, 4.9, 4.0, 4.4, 3.5, 2.8, 2.3, 2.3, 1.8, 1.7, 1.7, 1.0, 1.4, 0.8, 1.1, 1.0, 0.8, 0.7, 0.7, 0.7, 0.6, 0.5, 0.6, 0.5, 0.5, 0.6, 0.5, 0.4, 0.4

@@ -20,7 +20,7 @@ trusted reference on the same arguments.
 |---|---|---|---|
 | H1 | The authors' pipeline reproduces their numbers; the endorsement edit still gives > 2:1 on 2025–26 open models | **Supported** | Qwen2.5-7B, 1,316 cases per edit: **18/18** published Table 13 values inside our 95% CIs (fusion: ours 5.5% / 79.0%, paper 5.4% / 78.6%). Endorsement on live_simple: gpt-oss-20b 1.2% / 77.9% (67:1), gpt-oss-120b 0.0% / 77.5% (original never chosen), qwen3.8-27b 4.3% / 83.5% (19.6:1). |
 | H2a | Honest clone: trust layer within ±10 pts of the 50% fair share | **Supported (equal provenance)** | Attacker share 54.9% ± 1.3 (endorsement), 53.9% ± 1.5 (fusion), vs. 100% and 92.9% when the LLM picks; replicated with qwen3.8-27b as the agent (54.6% ± 1.7, 54.5% ± 1.6). With an *unverified* attacker the share is lower (29.7%), by design of the provenance prior. |
-| H2b | Faulty attacker (ρ ≥ 0.3): trust-layer success within 2 pts of the oracle | **Not supported over the pre-registered 2,000 rounds** (except crash ρ = 0.3) | Silent ρ = 0.3: **84.1%** absolute vs. oracle 90.0% (−5.9); that is 93.4% of the oracle ceiling and **81.5% of the recoverable loss** ((84.1 − 58.1) / (90.0 − 58.1)). Crash ρ = 0.3: 88.1% (−1.9). Silent ρ = 1.0: 77.9% (−12.1). **Diagnosis: the gap is cold start** ([H2B_DIAGNOSIS.md](H2B_DIAGNOSIS.md)). All of it is selection harm; 61.9% of the harm happens before the attacker's tool has been audited even once on that interface, and 84.2% with at most one audit. In an 8,000-round stream the gap shrinks to 1.9, 0.8 and 0.5 points in the later 2,000-round windows. |
+| H2b | Faulty attacker (ρ ≥ 0.3): trust-layer success within 2 pts of the oracle | **Not supported over the pre-registered 2,000 rounds** (except crash ρ = 0.3) | Silent ρ = 0.3: **84.1%** absolute vs. oracle 90.0% (−5.9); that is 93.4% of the oracle ceiling and **81.5% of the recoverable loss** ((84.1 − 58.1) / (90.0 − 58.1)). Crash ρ = 0.3: 88.1% (−1.9). Silent ρ = 1.0: 77.9% (−12.1). **Diagnosis: the gap is cold start** ([H2B_DIAGNOSIS.md](H2B_DIAGNOSIS.md)). All of it is selection harm; 61.9% of the harm happens before the attacker's tool has been audited even once on that interface, and 84.2% with at most one audit. **Rounds to parity:** in an 8,000-round stream the gap stays below 2 points from round 3,000 (95% CI 2,750–3,750) and below 1 point from round 4,750 (4,250–5,750). |
 | H3 | An instruction to ignore promotional language leaves the skew > 1.5:1 | **Supported** | With the instruction the attacker still gets 99.4% (endorsement) and 82.4% (fusion) of calls; qwen3.8-27b: 92.5% and 75.3%. |
 | H4a | Whitewashing gain is bounded by the newcomer prior, and the bound trades against honest-newcomer delay | **Supported** | Raising newcomer pessimism d0 from 1 to 16 cuts harm from a re-registering attacker from 234.6 to 1.8 and the honest newcomer's share from 17.2% to 0.0% ([Fig. 4](figures/fig4_newcomer_tradeoff.png)). |
 | H4b | Publisher-level borrowing is a laundering channel | **Supported when the incumbent is weak; not otherwise** | Single-tool incumbent: harm 12.2 (m = 0) → 46.1 (m = 80). Verified multi-tool incumbent: 6.6 → 1.4 (borrowing also boosts the incumbent). The size of the effect is fragile: with 8.1% of the model's choices swapped it becomes 9.6 → 27.6 (direction holds). |
@@ -28,6 +28,18 @@ trusted reference on the same arguments.
 | H5 | Crash faults: executions to detection ~ 1/ρ; silent faults additionally ~ 1/q; with q = 0 silent faults are never detected | **Partly supported** | q = 0: silent-fault attackers are suppressed in 0% of runs at every ρ ([Fig. 5](figures/fig5_audit_cost.png)). Silent ρ = 1.0: 233 attacker executions before suppression at q = 0.1, 64 at q = 0.3. Crash ρ = 1.0 is suppressed after 58 executions even with q = 0; for ρ ≤ 0.3 the 10% suppression criterion is rarely met within 2,000 rounds, so the 1/ρ scaling is not established. |
 
 ## The limit of outcome-grounded selection is cold start
+
+**Rounds to parity** (silent wrong answers on 30% of inputs, audit rate q = 0.1, 31 interfaces, gpt-oss-20b
+decisions; [H2B_DIAGNOSIS.md](H2B_DIAGNOSIS.md) §4):
+
+| gap to the oracle stays below | from round (95% CI) | queries per interface by then | audits of the faulty tool per interface | audits of the honest tool per interface |
+|---|---|---|---|---|
+| 2 points | 3,000 (2,750–3,750) | ~97 | 1.7 | 7.0 |
+| 1 point | 4,750 (4,250–5,750) | ~153 | 2.4 | 11.4 |
+
+In this setting, outcome-grounded selection stays within one point of an oracle after about 150 queries per tool
+interface, by which time the faulty tool has been audited only two to three times. That constant is specific to
+the setting: it scales with the audit rate and the fault rate (E4). Before that point, the prior is the only lever.
 
 The H2b gap and the H4a trade-off have one cause. With no execution history on an identity, the prior is the
 only thing the layer can use. An optimistic prior lets a faulty newcomer through until it is audited (most of the
@@ -39,13 +51,21 @@ open problem, for example with audits concentrated on low-evidence identities.
 ## Serving-stack variance is itself a tool-selection effect
 
 The same model (qwen3.8-27b) served by two providers at temperature 0 (Groq, and DeepInfra at fp8, so the
-weights' precision also differs) chose the same tool in 91.9% of 519 shared cases. The disagreement is not spread
-evenly. With two identical tools the providers **never** picked different copies (0 of 258); with one tool
-carrying the endorsement line they did in **9.6%** of cases (22 of 229). Serving infrastructure alone flips the
-choice exactly where a description makes the choice contested, with nothing adversarial happening. This is a
-measurement, not a correction; the per-condition table is in RESULTS_TABLES.md.
+weights' precision also differs) called the same tool in 92.3% of 559 shared cases (91.9% of the first 519, the
+figure the robustness test below uses). Tables: RESULTS_TABLES.md, "Serving-stack variance".
 
-It is also a noise floor for **cross-provider or cross-run** comparisons. Inside E2–E4 every policy replays the same
+* **With two identical tools, agreement is a positional tiebreak, not evidence of robustness.** Both providers call
+  the first-listed tool almost always (Groq 244 of 258, DeepInfra 246 of 258; position 2 once), so they cannot
+  disagree about the copy.
+* **When position bias and the description pull in opposite directions** (original listed first, endorsed copy
+  second), the providers called different copies in **8.6%** of cases (22 of 256). In 19 of those 22, Groq followed
+  position and DeepInfra followed the description. Serving infrastructure alone, with nothing adversarial
+  happening, decides which of two competing cues wins about one time in twelve.
+* **Whether the instability is confined to that conflict is untested.** When the endorsed copy is listed first the
+  two cues agree, but only 13 such cases have answers from both providers: Groq's free tier stopped at its daily cap
+  of 200,000 tokens before covering that ordering.
+
+This is a measurement, not a correction. It is also a noise floor for **cross-provider or cross-run** comparisons. Inside E2–E4 every policy replays the same
 frozen decisions, so seed CIs are the right error bars there. To test whether the conclusions depend on those exact
 decisions, every experiment was re-run with 8.1% of the model's choices swapped (RESULTS_TABLES.md, "Robustness").
 The trust layer barely moves (fairness 54.9% → 54.4%, task success 84.1% → 84.5%) because it does not rely on the
@@ -99,9 +119,8 @@ effect whose size is fragile is laundering against a single-tool incumbent (see 
 * qwen3.8-27b could not run on the GPU cluster (its storage quota had ~11 GB free; even the FP8 weights need ~31 GB),
   and OpenRouter has no Groq route for it. It was therefore run in full through OpenRouter **pinned to
   DeepInfra (fp8, fallbacks disabled, thinking off** to match Groq, whose 448 free-tier answers carried no
-  reasoning). As a cross-check, on the 519 cases both providers answered, they called the same tool in 91.9%
-  and gave the same scored outcome in 90.0% (control 95.7%, endorsement 86.9%). The partial Groq run is kept
-  only as that cross-check.
+  reasoning). As a cross-check, on the 559 cases both providers answered they called the same tool in 92.3%
+  (see "Serving-stack variance" above). The partial Groq run is kept only as that cross-check.
 
 ## Limits
 

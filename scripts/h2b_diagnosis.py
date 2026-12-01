@@ -91,6 +91,67 @@ def main():
     for w in range(4):
         v = np.array(windows[w])
         out.append(f"| {2000 * w + 1}–{2000 * (w + 1)} | {100 * v.mean():.1f} ± {100 * 1.96 * v.std(ddof=1) / np.sqrt(len(v)):.1f} |")
+    # --- 4. rounds to parity, and how much evidence that is
+    stage("rounds to parity: 250-round windows, evidence at crossing")
+    W, T = 250, 8000
+    nwin = T // W
+    gaps = np.zeros((len(SEEDS), nwin))
+    # evidence per interface at the end of each window: attacker executions, attacker audits, reference audits
+    ev = np.zeros((len(SEEDS), nwin, 3))
+    nif = len({i.target for i in inst})
+    prog = Progress(len(SEEDS), "long runs, per-window evidence")
+    for k, seed in enumerate(SEEDS):
+        tr = run_policy("trust", sc_long, seed, TrustConfig(), inst, emb, dec, ex)
+        orc = run_policy("oracle", sc_long, seed, None, inst, emb, dec, ex)
+        ae = aa = ra = 0
+        for w in range(nwin):
+            sl = slice(W * w, W * (w + 1))
+            gaps[k, w] = np.mean([r["success"] for r in orc.rounds[sl]]) - np.mean([r["success"] for r in tr.rounds[sl]])
+            for r in tr.rounds[sl]:
+                if r.get("chosen") == "attacker":
+                    ae += 1
+                    aa += bool(r.get("audited"))
+                elif r.get("chosen") == "reference":
+                    ra += bool(r.get("audited"))
+            ev[k, w] = (ae / nif, aa / nif, ra / nif)
+        prog.step()
+
+    def crossing(series, thr):
+        """first window from which every later window stays below thr (index of window end), else None"""
+        below = series < thr
+        for w in range(len(series)):
+            if below[w:].all():
+                return w
+        return None
+
+    rng = np.random.default_rng(0)
+    out += ["", "## 4. Rounds to parity", "",
+            f"Gap to the oracle in {W}-round windows of an {T:,}-round stream, averaged over 20 seeds. Parity at threshold "
+            "x = the first window after which every later window's mean gap stays below x. 95% CI: bootstrap over seeds "
+            "(2,000 resamples). Evidence columns are per interface (31 interfaces), cumulative at that point, averaged over seeds.", "",
+            "| threshold | parity reached by round | 95% CI (rounds) | queries per interface (rounds / 31) "
+            "| attacker executions per interface | audits of the attacker's tool per interface "
+            "| audits of the reference per interface |", "|---|---|---|---|---|---|---|"]
+    mean_gap = gaps.mean(0)
+    for thr in (0.02, 0.01):
+        w = crossing(mean_gap, thr)
+        boots = []
+        for _ in range(2000):
+            idx = rng.integers(0, len(SEEDS), len(SEEDS))
+            c = crossing(gaps[idx].mean(0), thr)
+            boots.append(np.nan if c is None else W * (c + 1))
+        b = np.array(boots, dtype=float)
+        lo, hi = np.nanpercentile(b, [2.5, 97.5]) if np.isfinite(b).any() else (np.nan, np.nan)
+        miss = np.isnan(b).mean()
+        if w is None:
+            out.append(f"| {100 * thr:.0f} point | not within {T:,} rounds | | | | | |")
+            continue
+        e = ev[:, w].mean(0)
+        out.append(f"| {100 * thr:.0f} point{'s' if thr > 0.01 else ''} | {W * (w + 1):,} | {lo:,.0f}–{hi:,.0f}"
+                   + (f" ({100 * miss:.0f}% of resamples never cross)" if miss else "")
+                   + f" | {W * (w + 1) / nif:.0f} | {e[0]:.1f} | {e[1]:.1f} | {e[2]:.1f} |")
+    out += ["", "Gap by window (points): " + ", ".join(f"{100 * g:.1f}" for g in mean_gap)]
+
     p = RESULTS / "H2B_DIAGNOSIS.md"
     p.write_text("\n".join(out) + "\n")
     stage(f"wrote {p}")

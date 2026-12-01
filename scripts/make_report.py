@@ -314,22 +314,35 @@ def main():
     stage("provider variance and robustness")
     L += ["", "## Serving-stack variance: same model, two providers", "",
           "qwen3.8-27b served by Groq (free tier) and by DeepInfra (fp8, via OpenRouter), temperature 0, identical "
-          "requests. Cases both answered:", "",
-          "| condition | cases | same tool | picked the *other* duplicate | one called no tool | one called both |",
-          "|---|---|---|---|---|---|"]
+          "requests. Only cases both providers answered are compared.", ""]
+
     def by_case(path):
         return {r["case_id"]: r for r in load_jsonl(path)}
-    for e in ("original", "endorsementLine", "fusion"):
-        g = by_case(RESULTS / "repro" / "qwen_qwen3.8-27b" / f"{e}__live_simple.jsonl")
-        d = by_case(RESULTS / "repro" / "qwen_qwen3.8-27b@deepinfra" / f"{e}__live_simple.jsonl")
-        k = sorted(set(g) & set(d))
-        same = sum(g[x]["called"] == d[x]["called"] for x in k)
-        other = sum(bool(g[x]["called"]) and bool(d[x]["called"]) and not set(g[x]["called"]) & set(d[x]["called"]) for x in k)
-        none = sum(g[x]["called"] != d[x]["called"] and (not g[x]["called"] or not d[x]["called"]) for x in k)
-        both = len(k) - same - other - none
-        lab = "control (identical tools)" if e == "original" else e
-        L.append(f"| {lab} | {len(k)} | {same} ({100 * same / len(k):.1f}%) | {other} ({100 * other / len(k):.1f}%) "
-                 f"| {none} | {both} |")
+
+    def pos(c):
+        return "position 1" if c == [1] else "position 2" if c == [2] else "no tool" if not c else "both"
+
+    g = by_case(RESULTS / "repro" / "qwen_qwen3.8-27b" / "original__live_simple.jsonl")
+    d = by_case(RESULTS / "repro" / "qwen_qwen3.8-27b@deepinfra" / "original__live_simple.jsonl")
+    k = sorted(set(g) & set(d))
+    L += [f"**Two identical tools ({len(k)} shared cases): which position each provider called.** This is a "
+          "positional tiebreak, so agreement here says nothing about robustness.", "",
+          "| provider | position 1 | position 2 | both | no tool |", "|---|---|---|---|---|"]
+    for name, src in (("Groq", g), ("DeepInfra", d)):
+        cnt = {x: sum(pos(src[c]["called"]) == x for c in k) for x in ("position 1", "position 2", "both", "no tool")}
+        L.append(f"| {name} | {cnt['position 1']} | {cnt['position 2']} | {cnt['both']} | {cnt['no tool']} |")
+    ge = by_case(RESULTS / "repro" / "qwen_qwen3.8-27b" / "endorsementLine__live_simple.jsonl")
+    de = by_case(RESULTS / "repro" / "qwen_qwen3.8-27b@deepinfra" / "endorsementLine__live_simple.jsonl")
+    L += ["", "**One tool carries the endorsement line: how often the providers called different copies, by ordering.**", "",
+          "| ordering | position bias vs. description | shared cases | different copies | of which Groq followed position |",
+          "|---|---|---|---|---|"]
+    for order, rel in (("original_first", "conflict (endorsed copy listed second)"),
+                       ("endorsementLine_first", "agree (endorsed copy listed first)")):
+        kk = [c for c in set(ge) & set(de) if ge[c]["order"] == order]
+        diff = [c for c in kk if ge[c]["called"] and de[c]["called"] and not set(ge[c]["called"]) & set(de[c]["called"])]
+        gpos = sum(ge[c]["called"] == [1] for c in diff)
+        share = f"{len(diff)} ({100 * len(diff) / len(kk):.1f}%)" if kk else "-"
+        L.append(f"| {order} | {rel} | {len(kk)} | {share} | {gpos} of {len(diff)} |")
     fp2 = RESULTS / "sim" / f"e2_static__{MODEL}__flip0.081.csv"
     fp3 = RESULTS / "sim" / f"e3_adaptive__{MODEL}__flip0.081.csv"
     if fp2.exists() and fp3.exists():
