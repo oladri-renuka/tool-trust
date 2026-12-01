@@ -4,7 +4,8 @@ All numbers come from `scripts/make_report.py`, `scripts/repro_report.py` and `s
 which read the raw outputs in `results/repro/` and `results/sim/`. Full tables with confidence intervals:
 **[RESULTS_TABLES.md](RESULTS_TABLES.md)**. Hypotheses and their thresholds are the ones fixed in
 [DESIGN.md](../DESIGN.md) §6 and were not edited afterwards. **When they were fixed:** DESIGN.md was created at
-2026-11-29 18:48 and has not been modified since (its filesystem birth and modification times are identical). The
+2026-11-29 18:48 (filesystem birth time) and was not modified until 2026-12-01, when one line in §5 (Models) was
+edited to replace the compute cluster's name with "a GPU cluster"; §6 (the hypotheses) is unchanged since creation. The
 first reproduction result was written at 2026-11-30 01:50 and the first defense result at 2026-11-30 11:51. Git
 history starts later (first commit 2026-11-30 12:06), so it cannot independently confirm that order; the file
 timestamps are the evidence, and they can be inspected but not proven untouched.
